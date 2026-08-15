@@ -1,0 +1,450 @@
+{
+  "words": [
+    {
+      "id": "ielts-allocate",
+      "track": "ielts",
+      "word": "allocate",
+      "phonetic": "/ˈæləkeɪt/",
+      "meaning": "分配；划拨（时间、资金或资源）",
+      "example": "The council allocated additional funds to public transport.",
+      "translation": "市政委员会为公共交通划拨了额外资金。"
+    },
+    {
+      "id": "ielts-coherent",
+      "track": "ielts",
+      "word": "coherent",
+      "phonetic": "/kəʊˈhɪərənt/",
+      "meaning": "连贯的；条理清楚的",
+      "example": "A strong essay presents a coherent line of argument.",
+      "translation": "一篇优秀的文章会呈现连贯的论证思路。"
+    },
+    {
+      "id": "ielts-compelling",
+      "track": "ielts",
+      "word": "compelling",
+      "phonetic": "/kəmˈpelɪŋ/",
+      "meaning": "令人信服的；引人入胜的",
+      "example": "The report offers compelling evidence for early intervention.",
+      "translation": "该报告为早期干预提供了令人信服的证据。"
+    },
+    {
+      "id": "ielts-diminish",
+      "track": "ielts",
+      "word": "diminish",
+      "phonetic": "/dɪˈmɪnɪʃ/",
+      "meaning": "减少；削弱",
+      "example": "Air pollution can diminish the quality of urban life.",
+      "translation": "空气污染会降低城市生活质量。"
+    },
+    {
+      "id": "ielts-empirical",
+      "track": "ielts",
+      "word": "empirical",
+      "phonetic": "/ɪmˈpɪrɪkəl/",
+      "meaning": "以观察或实验为依据的；实证的",
+      "example": "The claim is supported by empirical research.",
+      "translation": "这一主张得到了实证研究的支持。"
+    },
+    {
+      "id": "ielts-feasible",
+      "track": "ielts",
+      "word": "feasible",
+      "phonetic": "/ˈfiːzəbəl/",
+      "meaning": "可行的；能够实施的",
+      "example": "Remote work is not feasible for every occupation.",
+      "translation": "远程办公并不适用于每一种职业。"
+    },
+    {
+      "id": "ielts-inevitable",
+      "track": "ielts",
+      "word": "inevitable",
+      "phonetic": "/ɪnˈevɪtəbəl/",
+      "meaning": "不可避免的",
+      "example": "Some degree of uncertainty is inevitable in long-term planning.",
+      "translation": "长期规划中一定程度的不确定性不可避免。"
+    },
+    {
+      "id": "ielts-mitigate",
+      "track": "ielts",
+      "word": "mitigate",
+      "phonetic": "/ˈmɪtɪɡeɪt/",
+      "meaning": "缓解；减轻（不良影响）",
+      "example": "More trees can help mitigate the urban heat island effect.",
+      "translation": "种植更多树木有助于缓解城市热岛效应。"
+    },
+    {
+      "id": "ielts-prevalent",
+      "track": "ielts",
+      "word": "prevalent",
+      "phonetic": "/ˈprevələnt/",
+      "meaning": "普遍存在的；盛行的",
+      "example": "This belief remains prevalent among younger consumers.",
+      "translation": "这种看法在年轻消费者中仍很普遍。"
+    },
+    {
+      "id": "ielts-profound",
+      "track": "ielts",
+      "word": "profound",
+      "phonetic": "/prəˈfaʊnd/",
+      "meaning": "深远的；深刻的",
+      "example": "Digital technology has had a profound impact on education.",
+      "translation": "数字技术对教育产生了深远影响。"
+    },
+    {
+      "id": "ielts-reluctant",
+      "track": "ielts",
+      "word": "reluctant",
+      "phonetic": "/rɪˈlʌktənt/",
+      "meaning": "不情愿的；勉强的",
+      "example": "Many residents are reluctant to give up private cars.",
+      "translation": "许多居民不愿放弃私家车。"
+    },
+    {
+      "id": "ielts-sustainable",
+      "track": "ielts",
+      "word": "sustainable",
+      "phonetic": "/səˈsteɪnəbəl/",
+      "meaning": "可持续的；能长期维持的",
+      "example": "Cities need sustainable solutions to housing shortages.",
+      "translation": "城市需要以可持续方式解决住房短缺。"
+    },
+    {
+      "id": "toeic-agenda",
+      "track": "toeic",
+      "word": "agenda",
+      "phonetic": "/əˈdʒendə/",
+      "meaning": "会议议程；待办事项",
+      "example": "The budget review is the first item on today's agenda.",
+      "translation": "预算审查是今天议程的第一项。"
+    },
+    {
+      "id": "toeic-applicant",
+      "track": "toeic",
+      "word": "applicant",
+      "phonetic": "/ˈæplɪkənt/",
+      "meaning": "申请人；求职者",
+      "example": "Each applicant must provide two professional references.",
+      "translation": "每位申请人必须提供两位职业推荐人。"
+    },
+    {
+      "id": "toeic-authorize",
+      "track": "toeic",
+      "word": "authorize",
+      "phonetic": "/ˈɔːθəraɪz/",
+      "meaning": "批准；授权",
+      "example": "Only a department manager can authorize the purchase.",
+      "translation": "只有部门经理可以批准这项采购。"
+    },
+    {
+      "id": "toeic-complimentary",
+      "track": "toeic",
+      "word": "complimentary",
+      "phonetic": "/ˌkɒmplɪˈmentəri/",
+      "meaning": "免费的；赠送的",
+      "example": "Complimentary breakfast is available to all hotel guests.",
+      "translation": "酒店为所有住客提供免费早餐。"
+    },
+    {
+      "id": "toeic-deadline",
+      "track": "toeic",
+      "word": "deadline",
+      "phonetic": "/ˈdedlaɪn/",
+      "meaning": "截止期限",
+      "example": "The deadline for expense reports is Friday at noon.",
+      "translation": "费用报告的截止时间是周五中午。"
+    },
+    {
+      "id": "toeic-invoice",
+      "track": "toeic",
+      "word": "invoice",
+      "phonetic": "/ˈɪnvɔɪs/",
+      "meaning": "发票；费用清单",
+      "example": "Please attach the invoice to your payment request.",
+      "translation": "请将发票附在付款申请后。"
+    },
+    {
+      "id": "toeic-itinerary",
+      "track": "toeic",
+      "word": "itinerary",
+      "phonetic": "/aɪˈtɪnərəri/",
+      "meaning": "行程表；旅行计划",
+      "example": "The revised itinerary includes a client visit on Tuesday.",
+      "translation": "修改后的行程包括周二拜访客户。"
+    },
+    {
+      "id": "toeic-postpone",
+      "track": "toeic",
+      "word": "postpone",
+      "phonetic": "/pəˈspəʊn/",
+      "meaning": "推迟；延期",
+      "example": "We had to postpone the workshop because of the storm.",
+      "translation": "由于暴风雨，我们不得不推迟研讨会。"
+    },
+    {
+      "id": "toeic-reimbursement",
+      "track": "toeic",
+      "word": "reimbursement",
+      "phonetic": "/ˌriːɪmˈbɜːsmənt/",
+      "meaning": "报销；偿还款",
+      "example": "Submit your receipts to receive travel reimbursement.",
+      "translation": "提交收据即可获得差旅费报销。"
+    },
+    {
+      "id": "toeic-shipment",
+      "track": "toeic",
+      "word": "shipment",
+      "phonetic": "/ˈʃɪpmənt/",
+      "meaning": "一批货物；装运",
+      "example": "The shipment is expected to arrive before noon.",
+      "translation": "这批货预计在中午前到达。"
+    },
+    {
+      "id": "toeic-subsidiary",
+      "track": "toeic",
+      "word": "subsidiary",
+      "phonetic": "/səbˈsɪdiəri/",
+      "meaning": "子公司；附属机构",
+      "example": "The company opened a new subsidiary in Singapore.",
+      "translation": "该公司在新加坡开设了一家新子公司。"
+    },
+    {
+      "id": "toeic-warranty",
+      "track": "toeic",
+      "word": "warranty",
+      "phonetic": "/ˈwɒrənti/",
+      "meaning": "保修；保修单",
+      "example": "The printer comes with a two-year warranty.",
+      "translation": "这台打印机享有两年保修。"
+    },
+    {
+      "id": "business-benchmark",
+      "track": "business",
+      "word": "benchmark",
+      "phonetic": "/ˈbentʃmɑːk/",
+      "meaning": "基准；参照标准",
+      "example": "Customer retention is a useful benchmark for service quality.",
+      "translation": "客户留存率是衡量服务质量的一个有效基准。"
+    },
+    {
+      "id": "business-consensus",
+      "track": "business",
+      "word": "consensus",
+      "phonetic": "/kənˈsensəs/",
+      "meaning": "共识；一致意见",
+      "example": "The team reached a consensus after a short discussion.",
+      "translation": "团队经过简短讨论后达成了共识。"
+    },
+    {
+      "id": "business-delegate",
+      "track": "business",
+      "word": "delegate",
+      "phonetic": "/ˈdelɪɡeɪt/",
+      "meaning": "委派；授权给下属",
+      "example": "Good managers delegate tasks without losing accountability.",
+      "translation": "优秀的管理者会委派任务，同时不放弃问责。"
+    },
+    {
+      "id": "business-forecast",
+      "track": "business",
+      "word": "forecast",
+      "phonetic": "/ˈfɔːkɑːst/",
+      "meaning": "预测；预报",
+      "example": "The latest forecast suggests steady demand next quarter.",
+      "translation": "最新预测显示下季度需求将保持稳定。"
+    },
+    {
+      "id": "business-leverage",
+      "track": "business",
+      "word": "leverage",
+      "phonetic": "/ˈliːvərɪdʒ/",
+      "meaning": "充分利用（资源或优势）",
+      "example": "We can leverage customer feedback to improve the product.",
+      "translation": "我们可以利用客户反馈来改进产品。"
+    },
+    {
+      "id": "business-negotiate",
+      "track": "business",
+      "word": "negotiate",
+      "phonetic": "/nɪˈɡəʊʃieɪt/",
+      "meaning": "谈判；协商",
+      "example": "The procurement team negotiated a lower annual fee.",
+      "translation": "采购团队通过谈判降低了年度费用。"
+    },
+    {
+      "id": "business-objective",
+      "track": "business",
+      "word": "objective",
+      "phonetic": "/əbˈdʒektɪv/",
+      "meaning": "目标；目的",
+      "example": "Each objective should have a measurable result.",
+      "translation": "每个目标都应有可衡量的结果。"
+    },
+    {
+      "id": "business-stakeholder",
+      "track": "business",
+      "word": "stakeholder",
+      "phonetic": "/ˈsteɪkhəʊldə/",
+      "meaning": "利益相关者",
+      "example": "Key stakeholders will review the proposal next week.",
+      "translation": "关键利益相关者将在下周审阅该提案。"
+    },
+    {
+      "id": "business-streamline",
+      "track": "business",
+      "word": "streamline",
+      "phonetic": "/ˈstriːmlaɪn/",
+      "meaning": "精简；使更高效",
+      "example": "The new form will streamline the approval process.",
+      "translation": "新表单将简化审批流程。"
+    },
+    {
+      "id": "business-turnover",
+      "track": "business",
+      "word": "turnover",
+      "phonetic": "/ˈtɜːnəʊvə/",
+      "meaning": "营业额；人员流动率",
+      "example": "Flexible schedules helped reduce staff turnover.",
+      "translation": "灵活的工作安排有助于降低员工流动率。"
+    },
+    {
+      "id": "business-viable",
+      "track": "business",
+      "word": "viable",
+      "phonetic": "/ˈvaɪəbəl/",
+      "meaning": "切实可行的；能够成功的",
+      "example": "The pilot showed that the subscription model was viable.",
+      "translation": "试点表明订阅模式是可行的。"
+    },
+    {
+      "id": "business-contingency",
+      "track": "business",
+      "word": "contingency",
+      "phonetic": "/kənˈtɪndʒənsi/",
+      "meaning": "意外情况；应急措施",
+      "example": "The project includes a contingency budget for unexpected costs.",
+      "translation": "该项目包含用于意外开支的应急预算。"
+    }
+  ],
+  "readings": [
+    {
+      "id": "ielts-urban-trees",
+      "track": "ielts",
+      "title": "Urban Trees and Heat",
+      "text": "Cities are often warmer than nearby rural areas because roads and buildings absorb heat during the day and release it slowly at night. This phenomenon is known as the urban heat island effect. Planting trees can reduce local temperatures in two ways: their leaves provide shade, and the evaporation of water from their surfaces cools the surrounding air. However, simply counting the number of trees is not enough. Young trees offer little shade, while some mature species require large amounts of water. Effective urban forestry therefore depends on selecting suitable species, protecting the soil around roots, and maintaining trees over many years. Researchers also warn that tree-planting programmes should not replace efforts to reduce greenhouse-gas emissions. Trees are a useful part of a broader climate strategy, but they cannot solve the problem alone.",
+      "questions": [
+        {
+          "prompt": "According to the passage, how do trees reduce local temperatures?",
+          "options": ["By reflecting all sunlight", "By providing shade and releasing water vapour", "By reducing the height of buildings", "By storing heat during the night"],
+          "answer": 1,
+          "explanation": "文中明确给出两种机制：树叶遮阴，以及叶片水分蒸发带来的冷却。"
+        },
+        {
+          "prompt": "What is the writer's main warning?",
+          "options": ["Cities should only plant young trees", "All tree species use too much water", "Tree planting must be part of a wider climate strategy", "Rural areas need more buildings"],
+          "answer": 2,
+          "explanation": "末句强调植树有用，但不能替代减排，也无法单独解决问题。"
+        }
+      ]
+    },
+    {
+      "id": "ielts-sleep-memory",
+      "track": "ielts",
+      "title": "Sleep and Memory",
+      "text": "For many years, sleep was regarded as a passive state in which the brain simply rested. Modern research paints a different picture. During sleep, the brain appears to reorganize recently acquired information, strengthening some memories while allowing irrelevant details to fade. In one experiment, participants learned a sequence of finger movements. Those who slept before being tested generally performed the sequence faster and more accurately than those who remained awake for an equivalent period. This does not mean that sleep can replace practice. Rather, practice provides the raw material that the sleeping brain later processes. The finding has practical implications for students: reviewing material shortly before a normal night's sleep may be more effective than studying all night and taking a test while exhausted.",
+      "questions": [
+        {
+          "prompt": "What did participants learn in the experiment?",
+          "options": ["A list of scientific terms", "A sequence of finger movements", "A method for falling asleep", "A set of irrelevant details"],
+          "answer": 1,
+          "explanation": "实验参与者学习的是一连串手指动作。"
+        },
+        {
+          "prompt": "Which conclusion best matches the passage?",
+          "options": ["Sleep makes practice unnecessary", "All-night study is the best exam strategy", "Sleep may help consolidate material learned through practice", "The brain becomes inactive during sleep"],
+          "answer": 2,
+          "explanation": "作者认为练习提供材料，睡眠帮助大脑整理和巩固这些材料。"
+        }
+      ]
+    },
+    {
+      "id": "toeic-office-move",
+      "track": "toeic",
+      "title": "Office Relocation Notice",
+      "text": "To: All staff\nFrom: Facilities Department\nSubject: Office relocation schedule\n\nOur customer support team will move from the third floor to the newly renovated fifth floor on Friday, September 18. Employees should label all boxes by 4:00 p.m. on Thursday. The moving company will transport furniture and computer equipment; staff members should carry only personal items. The customer phone line will remain open during the move because calls will be redirected to our Denver office. Fifth-floor access cards will be available from reception beginning Wednesday morning. Anyone who works remotely on Friday should test the company messaging application before Thursday afternoon and report technical problems to Mina Chen.",
+      "questions": [
+        {
+          "prompt": "What should employees do by Thursday at 4:00 p.m.?",
+          "options": ["Collect new access cards", "Label all boxes", "Move their computer equipment", "Call the Denver office"],
+          "answer": 1,
+          "explanation": "通知要求员工在周四下午四点前给所有箱子贴好标签。"
+        },
+        {
+          "prompt": "Why will the customer phone line remain open?",
+          "options": ["The move was cancelled", "A new phone system was installed", "Calls will go to another office", "Staff will move on Saturday"],
+          "answer": 2,
+          "explanation": "电话会被转接到丹佛办公室，因此搬迁期间客服热线仍能使用。"
+        }
+      ]
+    },
+    {
+      "id": "toeic-catering-quote",
+      "track": "toeic",
+      "title": "Catering Quotation",
+      "text": "Thank you for asking North Street Kitchen to provide lunch for your training seminar on October 6. Our standard package costs $18 per guest and includes one main course, two side dishes, fruit, and bottled water. For groups of more than 40 people, we offer a 10 percent discount. Vegetarian meals are available at no additional charge when ordered at least three business days in advance. Delivery within the downtown area is free, but a staff member must be present to accept the order. To confirm your booking, please return the attached form and pay a $100 deposit by September 22. The remaining balance will be due on the day of the event.",
+      "questions": [
+        {
+          "prompt": "When are vegetarian meals available at no extra cost?",
+          "options": ["When more than 40 are ordered", "When ordered three business days early", "Only on the day of the event", "Only with the standard package removed"],
+          "answer": 1,
+          "explanation": "需至少提前三个工作日订购素食餐，才不收取额外费用。"
+        },
+        {
+          "prompt": "What is required to confirm the booking?",
+          "options": ["Full payment", "A downtown delivery address", "A form and a $100 deposit", "A list of all training topics"],
+          "answer": 2,
+          "explanation": "确认预订需要交回附件表格并支付 100 美元订金。"
+        }
+      ]
+    },
+    {
+      "id": "business-meeting-cost",
+      "track": "business",
+      "title": "When a Meeting Is Worth It",
+      "text": "A meeting has a cost even when no invoice is issued. If eight employees attend a one-hour meeting, the company is spending eight hours of working time, plus the time people need to stop and restart other tasks. This does not make meetings wasteful by definition. A short conversation can resolve uncertainty that would otherwise generate dozens of messages. The useful question is whether the meeting requires live interaction. Decisions involving disagreement, sensitive feedback, or rapid exchange often benefit from real-time discussion. Status updates usually do not. A practical organizer states the desired decision in the invitation, sends background material early, and invites only people who can contribute to the outcome. If no decision or discussion is needed, a written update is usually the better tool.",
+      "questions": [
+        {
+          "prompt": "Why can a one-hour meeting cost more than one hour?",
+          "options": ["Meeting rooms charge by the person", "Several employees attend and must switch tasks", "Written updates take longer", "Every decision requires an invoice"],
+          "answer": 1,
+          "explanation": "成本包括所有参会者的时间，以及中断并重新开始其他任务的切换成本。"
+        },
+        {
+          "prompt": "Which topic is most suitable for a live meeting?",
+          "options": ["A routine weekly status list", "A link to a published policy", "Sensitive feedback with disagreement", "A reminder about a deadline"],
+          "answer": 2,
+          "explanation": "文中指出分歧、敏感反馈或需要快速交流的问题适合实时讨论。"
+        }
+      ]
+    },
+    {
+      "id": "business-pilot-program",
+      "track": "business",
+      "title": "Why Start with a Pilot?",
+      "text": "Organizations often face pressure to launch a promising idea across the whole company. A limited pilot can feel slow, but it reduces a different kind of delay: the time spent correcting a large rollout built on false assumptions. A well-designed pilot tests the riskiest assumption with a representative group and defines success before work begins. It should be large enough to reveal operational problems but small enough to change without major disruption. Leaders sometimes weaken a pilot by measuring only whether participants liked it. Satisfaction matters, but the test should also examine the intended business result, such as shorter processing time or fewer support requests. At the end, the team should decide whether to expand, revise, or stop the initiative. Stopping after an honest test is not failure; it is evidence used before a larger investment.",
+      "questions": [
+        {
+          "prompt": "What should be defined before a pilot begins?",
+          "options": ["The date of a company-wide launch", "Success and the key assumption to test", "A guarantee that users will like it", "The names of every future participant"],
+          "answer": 1,
+          "explanation": "有效试点应提前定义成功标准，并检验风险最高的关键假设。"
+        },
+        {
+          "prompt": "Why is satisfaction alone an insufficient measure?",
+          "options": ["Participants never answer honestly", "It ignores whether the intended business result occurred", "It is too expensive to collect", "Pilots should never ask participants questions"],
+          "answer": 1,
+          "explanation": "满意度之外，还需衡量处理时间、支持请求等预期业务结果。"
+        }
+      ]
+    }
+  ]
+}

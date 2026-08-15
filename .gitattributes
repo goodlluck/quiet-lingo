@@ -1,0 +1,5 @@
+data/** linguist-generated=true
+data/readings/*.jsonl -diff
+data/sources/*.csv -diff
+data/sources/*.json -diff
+data/licenses/** whitespace=-blank-at-eof

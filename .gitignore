@@ -1,0 +1,7 @@
+.worknote-test-*/
+.worknote-*-smoke.json
+**/progress.json
+**/workspace-cache.json
+*.progress.json
+*.tmp
+*.broken-*
