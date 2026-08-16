@@ -31,6 +31,15 @@ Quiet Lingo includes and adapts the following third-party learning datasets. Eac
 - License: Creative Commons Attribution-ShareAlike 4.0 International
 - Local license copy: `data/licenses/CC-BY-SA-4.0-LEGALCODE.txt`
 - Adaptation: `data/readings/squad.jsonl` preserves all convertible training questions and adds generated multiple-choice distractors; the adapted data remains under CC BY-SA 4.0
+- Additional use: suitable SQuAD sentences are reused as vocabulary examples and retain the same license
+
+## Open English WordNet 2025
+
+- Project: <https://en-word.net/>
+- Used for: example sentences for IELTS and Business English vocabulary
+- License: Creative Commons Attribution 4.0 International, with the underlying Princeton WordNet terms preserved
+- Local license copies: `data/licenses/OPEN-ENGLISH-WORDNET-CC-BY-4.0.md` and `data/licenses/OPEN-ENGLISH-WORDNET-WNDB.txt`
+- Adaptation: matching examples are selected and embedded in the generated `data/words/*.json` libraries
 
 ## Redistribution
 

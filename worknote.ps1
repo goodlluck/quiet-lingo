@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("interactive", "status", "study", "reading", "tracks", "lookup", "help")]
+    [ValidateSet("interactive", "status", "study", "review", "reading", "tracks", "lookup", "help")]
     [string]$Command = "interactive",
 
     [Parameter(Position = 1)]

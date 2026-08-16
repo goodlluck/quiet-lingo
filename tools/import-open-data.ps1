@@ -61,6 +61,12 @@ $sources = @(
         MinimumBytes = 1000
     },
     [PSCustomObject]@{
+        Name = "Open English WordNet 2025"
+        Uri = "https://en-word.net/downloads/english-wordnet-2025-json.zip"
+        Path = Join-Path $sourceRoot "english-wordnet-2025-json.zip"
+        MinimumBytes = 5000000
+    },
+    [PSCustomObject]@{
         Name = "ECDICT license"
         Uri = "https://raw.githubusercontent.com/skywind3000/ECDICT/master/LICENSE"
         Path = Join-Path $licenseRoot "ECDICT-MIT.txt"
@@ -83,6 +89,18 @@ $sources = @(
         Uri = "https://raw.githubusercontent.com/lpmi-13/machine_readable_wordlists/master/LICENSE"
         Path = Join-Path $licenseRoot "WORDLISTS-CC0-1.0.txt"
         MinimumBytes = 500
+    },
+    [PSCustomObject]@{
+        Name = "Open English WordNet license"
+        Uri = "https://raw.githubusercontent.com/globalwordnet/english-wordnet/main/LICENSE.md"
+        Path = Join-Path $licenseRoot "OPEN-ENGLISH-WORDNET-CC-BY-4.0.md"
+        MinimumBytes = 5000
+    },
+    [PSCustomObject]@{
+        Name = "Princeton WordNet license"
+        Uri = "https://raw.githubusercontent.com/globalwordnet/english-wordnet/main/WNDB_License.txt"
+        Path = Join-Path $licenseRoot "OPEN-ENGLISH-WORDNET-WNDB.txt"
+        MinimumBytes = 1000
     }
 )
 
@@ -144,6 +162,172 @@ function Get-ObjectPropertyNames {
     param($Value)
     if ($null -eq $Value) { return @() }
     return @($Value.PSObject.Properties | ForEach-Object { $_.Name })
+}
+
+function Get-ExampleMatchPattern {
+    param([Parameter(Mandatory = $true)][string]$Word)
+
+    $normalized = $Word.Trim().ToLowerInvariant().Replace("_", " ")
+    $escaped = [regex]::Escape($normalized)
+    if ($normalized -notmatch "^[a-z]+$") {
+        return "(?i)(?<![A-Za-z])$escaped(?![A-Za-z])"
+    }
+    if ($normalized.EndsWith("e") -and $normalized.Length -gt 2) {
+        $stem = [regex]::Escape($normalized.Substring(0, $normalized.Length - 1))
+        return "(?i)(?<![A-Za-z])(?:$escaped|$stem(?:ed|ing))(?![A-Za-z])"
+    }
+    if ($normalized.EndsWith("y") -and $normalized.Length -gt 2) {
+        $stem = [regex]::Escape($normalized.Substring(0, $normalized.Length - 1))
+        return "(?i)(?<![A-Za-z])(?:$escaped(?:s|ed|ing)?|$stem(?:ies|ied))(?![A-Za-z])"
+    }
+    return "(?i)(?<![A-Za-z])$escaped(?:s|es|ed|ing)?(?![A-Za-z])"
+}
+
+function Add-OpenEnglishWordNetExamples {
+    param(
+        [Parameter(Mandatory = $true)]$Targets,
+        [Parameter(Mandatory = $true)]$Examples,
+        [Parameter(Mandatory = $true)][string]$ArchivePath
+    )
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($ArchivePath)
+    try {
+        foreach ($zipEntry in $archive.Entries | Where-Object { $_.FullName -match "^(noun|verb|adj|adv)\..+\.json$" }) {
+            $reader = New-Object System.IO.StreamReader($zipEntry.Open())
+            try { $synsets = $reader.ReadToEnd() | ConvertFrom-Json -AsHashtable -Depth 20 }
+            finally { $reader.Dispose() }
+
+            foreach ($synset in $synsets.Values) {
+                if (-not $synset.ContainsKey("example") -or -not $synset.ContainsKey("members")) { continue }
+                foreach ($sentenceValue in @($synset["example"])) {
+                    $sentence = Normalize-Text $sentenceValue
+                    if ($sentence.Length -lt 5 -or $sentence.Length -gt 240) { continue }
+                    foreach ($memberValue in @($synset["members"])) {
+                        $member = ([string]$memberValue).Trim().ToLowerInvariant().Replace("_", " ")
+                        if (-not $Targets.Contains($member) -or $Examples.ContainsKey($member)) { continue }
+                        if ([regex]::IsMatch($sentence, (Get-ExampleMatchPattern -Word $member))) {
+                            $Examples[$member] = [PSCustomObject]@{
+                                text = $sentence
+                                source = "Open English WordNet 2025"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    finally { $archive.Dispose() }
+}
+
+function Add-SquadExamples {
+    param(
+        [Parameter(Mandatory = $true)]$Targets,
+        [Parameter(Mandatory = $true)]$Examples,
+        [Parameter(Mandatory = $true)]$Squad
+    )
+
+    foreach ($article in @($Squad.data)) {
+        foreach ($paragraph in @($article.paragraphs)) {
+            foreach ($sentenceValue in @(([string]$paragraph.context) -split "(?<=[.!?])\s+")) {
+                $sentence = $sentenceValue.Trim()
+                if ($sentence.Length -lt 25 -or $sentence.Length -gt 240) { continue }
+                $seenTokens = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+                foreach ($match in [regex]::Matches($sentence, "[A-Za-z]+")) {
+                    $token = $match.Value.ToLowerInvariant()
+                    if (-not $seenTokens.Add($token)) { continue }
+                    $candidates = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+                    [void]$candidates.Add($token)
+                    if ($token.EndsWith("ing") -and $token.Length -gt 5) {
+                        $stem = $token.Substring(0, $token.Length - 3)
+                        [void]$candidates.Add($stem)
+                        [void]$candidates.Add($stem + "e")
+                        if ($stem.Length -gt 2 -and $stem[$stem.Length - 1] -eq $stem[$stem.Length - 2]) {
+                            [void]$candidates.Add($stem.Substring(0, $stem.Length - 1))
+                        }
+                    }
+                    elseif ($token.EndsWith("ied") -or $token.EndsWith("ies")) {
+                        [void]$candidates.Add($token.Substring(0, $token.Length - 3) + "y")
+                    }
+                    elseif ($token.EndsWith("ed") -and $token.Length -gt 4) {
+                        $stem = $token.Substring(0, $token.Length - 2)
+                        [void]$candidates.Add($stem)
+                        [void]$candidates.Add($stem + "e")
+                    }
+                    elseif ($token.EndsWith("es") -and $token.Length -gt 4) {
+                        [void]$candidates.Add($token.Substring(0, $token.Length - 2))
+                        [void]$candidates.Add($token.Substring(0, $token.Length - 1))
+                    }
+                    elseif ($token.EndsWith("s") -and $token.Length -gt 3) {
+                        [void]$candidates.Add($token.Substring(0, $token.Length - 1))
+                    }
+
+                    foreach ($candidate in $candidates) {
+                        if (-not $Targets.Contains($candidate)) { continue }
+                        $replaceShortWordNetExample = $false
+                        if ($Examples.ContainsKey($candidate) -and $Examples[$candidate].source -eq "Open English WordNet 2025") {
+                            $replaceShortWordNetExample = @($Examples[$candidate].text -split "\s+").Count -lt 4
+                        }
+                        if (-not $Examples.ContainsKey($candidate) -or $replaceShortWordNetExample) {
+                            $Examples[$candidate] = [PSCustomObject]@{
+                                text = $sentence
+                                source = "SQuAD 2.0"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+function Get-DefinitionExample {
+    param([Parameter(Mandatory = $true)]$Word)
+
+    $rawDefinition = Normalize-Text $Word.definition
+    if ([string]::IsNullOrWhiteSpace($rawDefinition)) { $rawDefinition = Normalize-Text $Word.meaning }
+    $partOfSpeech = $rawDefinition
+    $definition = [regex]::Replace($rawDefinition, "^(?:n|v|vi|vt|a|adj|ad|adv)\.?\s+", "", "IgnoreCase")
+    $definition = ($definition -split ";\s*(?:n|v|vi|vt|a|adj|ad|adv)\.?\s+")[0].Trim().TrimEnd(".")
+    if ($definition.Length -gt 180) { $definition = $definition.Substring(0, 177).TrimEnd() + "..." }
+    $term = ([string]$Word.word).Replace('"', "'")
+    if ($partOfSpeech -match "^(?:v|vi|vt)\.?\s") {
+        $definition = [regex]::Replace($definition, "^to\s+", "", "IgnoreCase")
+        return "To `"$term`" means to $definition."
+    }
+    if ($partOfSpeech -match "^(?:a|adj)\.?\s") {
+        return "Something described as `"$term`" is $definition."
+    }
+    if ($partOfSpeech -match "^(?:ad|adv)\.?\s") {
+        return "The word `"$term`" means $definition."
+    }
+    return "The term `"$term`" refers to $definition."
+}
+
+function Set-WordExamples {
+    param(
+        [Parameter(Mandatory = $true)]$Words,
+        [Parameter(Mandatory = $true)]$Examples
+    )
+
+    foreach ($word in $Words) {
+        $exampleSource = [string]$word.source
+        if ([string]::IsNullOrWhiteSpace([string]$word.example)) {
+            $key = ([string]$word.word).Trim().ToLowerInvariant()
+            if ($Examples.ContainsKey($key)) {
+                $word.example = $Examples[$key].text
+                $exampleSource = $Examples[$key].source
+            }
+            else {
+                $word.example = Get-DefinitionExample -Word $word
+                $exampleSource = "Generated from the ECDICT definition"
+            }
+        }
+        if ($null -eq $word.PSObject.Properties["exampleSource"]) {
+            $word | Add-Member -NotePropertyName exampleSource -NotePropertyValue $exampleSource
+        }
+        else { $word.exampleSource = $exampleSource }
+    }
 }
 
 Write-Host "Reading TOEIC and business word lists..."
@@ -276,6 +460,19 @@ foreach ($word in @($businessSet | Sort-Object)) {
     })
 }
 
+Write-Host "Loading SQuAD and adding example sentences..."
+$squad = Read-JsonFile (Join-Path $sourceRoot "squad-train-v2.0.json")
+$exampleTargets = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+foreach ($word in @($ieltsWords.ToArray()) + @($businessWords.ToArray())) {
+    if ([string]::IsNullOrWhiteSpace([string]$word.example)) { [void]$exampleTargets.Add(([string]$word.word).Trim()) }
+}
+$exampleMap = @{}
+Add-OpenEnglishWordNetExamples -Targets $exampleTargets -Examples $exampleMap -ArchivePath (Join-Path $sourceRoot "english-wordnet-2025-json.zip")
+Add-SquadExamples -Targets $exampleTargets -Examples $exampleMap -Squad $squad
+Set-WordExamples -Words $ieltsWords.ToArray() -Examples $exampleMap
+Set-WordExamples -Words $toeicWords.ToArray() -Examples $exampleMap
+Set-WordExamples -Words $businessWords.ToArray() -Examples $exampleMap
+
 Write-JsonFile -Path (Join-Path $wordRoot "ielts.json") -Value ($ieltsWords.ToArray()) -Depth 5
 Write-JsonFile -Path (Join-Path $wordRoot "toeic.json") -Value ($toeicWords.ToArray()) -Depth 5
 Write-JsonFile -Path (Join-Path $wordRoot "business.json") -Value ($businessWords.ToArray()) -Depth 5
@@ -311,7 +508,6 @@ function Shuffle-List {
 }
 
 Write-Host "Converting the complete SQuAD 2.0 training set..."
-$squad = Read-JsonFile (Join-Path $sourceRoot "squad-train-v2.0.json")
 $readingPath = Join-Path $readingRoot "squad.jsonl"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $writer = New-Object System.IO.StreamWriter($readingPath, $false, $utf8)

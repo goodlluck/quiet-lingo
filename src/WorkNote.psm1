@@ -303,8 +303,12 @@ function Get-WordQueue {
         [Parameter(Mandatory = $true)]$Progress,
         [Parameter(Mandatory = $true)][string]$Track,
         [int]$Count = 5,
-        [DateTime]$Now = [DateTime]::UtcNow
+        [DateTime]$Now = [DateTime]::UtcNow,
+        [switch]$ReviewOnly,
+        [switch]$NewOnly
     )
+
+    if ($ReviewOnly -and $NewOnly) { throw "ReviewOnly and NewOnly cannot be used together." }
 
     $words = @(Get-TrackWords -Track $Track)
     $due = New-Object System.Collections.ArrayList
@@ -324,14 +328,23 @@ function Get-WordQueue {
     }
 
     $result = New-Object System.Collections.ArrayList
-    $dueTake = [Math]::Min($Count, $due.Count)
-    if ($dueTake -gt 0) {
-        foreach ($word in @($due | Get-Random -Count $dueTake)) { [void]$result.Add($word) }
+    if (-not $NewOnly) {
+        $dueTake = [Math]::Min($Count, $due.Count)
+        if ($dueTake -gt 0) {
+            $orderedDue = @($due | Sort-Object {
+                $state = Get-ReviewEntry -Progress $Progress -WordId $_.id
+                try { [DateTime]::Parse($state.dueAt).ToUniversalTime() }
+                catch { [DateTime]::MinValue }
+            })
+            foreach ($word in @($orderedDue | Select-Object -First $dueTake)) { [void]$result.Add($word) }
+        }
     }
-    $remaining = $Count - $result.Count
-    $newTake = [Math]::Min($remaining, $new.Count)
-    if ($newTake -gt 0) {
-        foreach ($word in @($new | Get-Random -Count $newTake)) { [void]$result.Add($word) }
+    if (-not $ReviewOnly) {
+        $remaining = $Count - $result.Count
+        $newTake = [Math]::Min($remaining, $new.Count)
+        if ($newTake -gt 0) {
+            foreach ($word in @($new | Get-Random -Count $newTake)) { [void]$result.Add($word) }
+        }
     }
     return $result.ToArray()
 }
@@ -690,13 +703,19 @@ function Start-WordStudy {
         [Parameter(Mandatory = $true)]$Progress,
         [Parameter(Mandatory = $true)][string]$DataPath,
         [Parameter(Mandatory = $true)][string]$Track,
-        [int]$Count = 5
+        [int]$Count = 5,
+        [ValidateSet("mixed", "review", "new")][string]$Mode = "mixed"
     )
 
-    $queue = @(Get-WordQueue -Progress $Progress -Track $Track -Count $Count)
+    $queueParameters = @{ Progress = $Progress; Track = $Track; Count = $Count }
+    if ($Mode -eq "review") { $queueParameters.ReviewOnly = $true }
+    if ($Mode -eq "new") { $queueParameters.NewOnly = $true }
+    $queue = @(Get-WordQueue @queueParameters)
     if ($queue.Count -eq 0) {
         Write-Host ""
-        Write-Host "No pending records in the current dataset."
+        if ($Mode -eq "review") { Write-Host "No records are due for review in the current dataset." }
+        elseif ($Mode -eq "new") { Write-Host "No unseen records remain in the current dataset." }
+        else { Write-Host "No pending records in the current dataset." }
         return
     }
 
@@ -831,6 +850,18 @@ function Show-DocumentQuestion {
     for ($index = 0; $index -lt @($Question.options).Count; $index++) {
         Write-Host "[$($index + 1)] $($Question.options[$index])"
     }
+    Write-Host ""
+    Write-Host "[r] Reopen document"
+}
+
+function Show-DocumentReference {
+    param([Parameter(Mandatory = $true)]$Passage)
+    while ($true) {
+        Show-DocumentScreen -Passage $Passage
+        $back = Read-QuickAction -Prompt "return [Enter]:" -AllowEnter
+        if ($back -eq "__quit__") { return "__quit__" }
+        if ($back -ne "__resume__") { return "" }
+    }
 }
 
 function Start-ReadingStudy {
@@ -870,7 +901,7 @@ function Start-ReadingStudy {
     foreach ($question in $questions) {
         Show-DocumentQuestion -Question $question -Position ($answered + 1) -Total $questions.Count
         while ($true) {
-            $answer = Read-QuickAction -Prompt "select [1-$(@($question.options).Count)]:" -ValidKeys @("1", "2", "3", "4")
+            $answer = Read-QuickAction -Prompt "select [1-$(@($question.options).Count) / r document]:" -ValidKeys @("1", "2", "3", "4", "r")
             if ($answer -eq "__quit__") {
                 if ($answered -gt 0) {
                     Add-Session -Progress $Progress -Type "reading" -Track $Track -Count $answered -Correct $correct
@@ -879,6 +910,18 @@ function Start-ReadingStudy {
                 return
             }
             if ($answer -eq "__resume__") {
+                Show-DocumentQuestion -Question $question -Position ($answered + 1) -Total $questions.Count
+                continue
+            }
+            if ($answer -eq "r") {
+                $referenceResult = Show-DocumentReference -Passage $passage
+                if ($referenceResult -eq "__quit__") {
+                    if ($answered -gt 0) {
+                        Add-Session -Progress $Progress -Type "reading" -Track $Track -Count $answered -Correct $correct
+                        Save-Progress -Progress $Progress -Path $DataPath
+                    }
+                    return
+                }
                 Show-DocumentQuestion -Question $question -Position ($answered + 1) -Total $questions.Count
                 continue
             }
@@ -1056,6 +1099,7 @@ function Show-Help {
     Write-Host "用法："
     Write-Host "  worknote.cmd                    进入交互菜单"
     Write-Host "  worknote.cmd study ielts 5      学习 5 个雅思词汇"
+    Write-Host "  worknote.cmd review ielts 10    只复习 10 个到期词汇"
     Write-Host "  worknote.cmd reading toeic      做一篇托业阅读"
     Write-Host "  worknote.cmd lookup mitigate     查询完整离线词典"
     Write-Host "  worknote.cmd status             查看进度"
@@ -1099,33 +1143,36 @@ function Start-InteractiveMenu {
         Write-Host "------------------------------------------------------------"
         Write-Host "context: $(Get-CovertTrackLabel $Progress.activeTrack)    today: $todayCount/$($Progress.dailyGoal)"
         Write-Host ""
-        Write-Host "  1  Review records"
-        Write-Host "  2  Inspect document"
-        Write-Host "  3  Activity summary"
-        Write-Host "  4  Change dataset"
-        Write-Host "  5  Find entry"
+        Write-Host "  1  Review due records"
+        Write-Host "  2  Add new records"
+        Write-Host "  3  Inspect document"
+        Write-Host "  4  Activity summary"
+        Write-Host "  5  Change dataset"
+        Write-Host "  6  Find entry"
         Write-Host ""
         Write-Host "  q  Close"
         Write-Host "------------------------------------------------------------"
-        $choice = Read-QuickAction -Prompt ">" -ValidKeys @("1", "2", "3", "4", "5")
+        $choice = Read-QuickAction -Prompt ">" -ValidKeys @("1", "2", "3", "4", "5", "6")
         if ($choice -eq "__quit__") { return }
         if ($choice -eq "__resume__") { continue }
         switch ($choice.Trim().ToLowerInvariant()) {
-            "1" { Start-WordStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack -Count 5 }
-            "words" { Start-WordStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack -Count 5 }
-            "2" { Start-ReadingStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack }
+            "1" { Start-WordStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack -Count 5 -Mode review }
+            "review" { Start-WordStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack -Count 5 -Mode review }
+            "2" { Start-WordStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack -Count 5 -Mode new }
+            "words" { Start-WordStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack -Count 5 -Mode new }
+            "3" { Start-ReadingStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack }
             "read" { Start-ReadingStudy -Progress $Progress -DataPath $DataPath -Track $Progress.activeTrack }
-            "3" {
+            "4" {
                 Clear-WorkNoteScreen
                 Show-Status -Progress $Progress -Covert
                 [void](Read-QuickAction -Prompt "continue:" -AllowEnter)
             }
-            "4" {
+            "5" {
                 Clear-WorkNoteScreen
                 $Progress.activeTrack = Select-TrackInteractive -Current $Progress.activeTrack
                 Save-Progress -Progress $Progress -Path $DataPath
             }
-            "5" {
+            "6" {
                 $word = Read-StudyInput "find"
                 if ($word -eq "__quit__") { return }
                 if ($word -ne "__resume__" -and -not [string]::IsNullOrWhiteSpace($word)) {
@@ -1180,6 +1227,7 @@ function Start-WorkNote {
             "interactive" { Start-InteractiveMenu -Progress $progress -DataPath $DataPath }
             "status" { Show-Status -Progress $progress -Track $resolvedTrack -Covert }
             "study" { Start-WordStudy -Progress $progress -DataPath $DataPath -Track $resolvedTrack -Count $Count }
+            "review" { Start-WordStudy -Progress $progress -DataPath $DataPath -Track $resolvedTrack -Count $Count -Mode review }
             "reading" { Start-ReadingStudy -Progress $progress -DataPath $DataPath -Track $resolvedTrack }
             default { Show-Help }
         }

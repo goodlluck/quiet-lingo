@@ -7,7 +7,7 @@ The project is designed primarily for Chinese-speaking English learners. Definit
 ## Highlights
 
 - IELTS, TOEIC, and Business English study tracks
-- Multiple-choice vocabulary practice with phonetics, definitions, examples, and translations
+- Multiple-choice vocabulary practice with phonetics, definitions, and an example for every word
 - Lightweight spaced review using `Again`, `Hard`, and `Remembered` ratings
 - Reading-comprehension practice based on the complete converted SQuAD 2.0 training set
 - Full offline ECDICT lookup with 770,611 dictionary entries
@@ -24,7 +24,7 @@ Quiet Lingo ships with its generated libraries, so normal study and dictionary l
 
 | Content | Available items | Main source |
 | --- | ---: | --- |
-| IELTS vocabulary | 5,042 words | ECDICT plus curated starter entries |
+| IELTS vocabulary | 5,042 words | ECDICT, Open English WordNet, SQuAD, and curated starter entries |
 | TOEIC vocabulary | 11,154 words | `toeic-vocab-tw` plus ECDICT metadata |
 | Business English | 1,184 words | BWL1, BWL2, BEAWL, and ECDICT |
 | Reading passages | 19,034 passages | SQuAD 2.0 |
@@ -72,9 +72,10 @@ Run a task directly when you do not want to open the menu:
 | Command | Purpose |
 | --- | --- |
 | `workspace.cmd` | Open the interactive menu |
-| `workspace.cmd study ielts 5` | Review 5 IELTS words |
-| `workspace.cmd study toeic 10` | Review 10 TOEIC words |
-| `workspace.cmd study business 5` | Review 5 Business English words |
+| `workspace.cmd study ielts 5` | Process 5 due-first IELTS words, then new words |
+| `workspace.cmd study toeic 10` | Process 10 due-first TOEIC words, then new words |
+| `workspace.cmd study business 5` | Process 5 due-first Business English words, then new words |
+| `workspace.cmd review ielts 10` | Review up to 10 due IELTS words without adding new words |
 | `workspace.cmd reading ielts` | Complete one reading exercise |
 | `workspace.cmd lookup sustainable` | Search the full offline dictionary |
 | `workspace.cmd status` | Show learning activity and progress |
@@ -89,7 +90,8 @@ The main menu intentionally uses neutral labels:
 
 | Menu label | Learning action |
 | --- | --- |
-| `Review records` | Vocabulary review |
+| `Review due records` | Review only words whose next review time has arrived |
+| `Add new records` | Learn only words that have not been seen before |
 | `Inspect document` | Reading comprehension |
 | `Activity summary` | Learning statistics |
 | `Change dataset` | Change the study track |
@@ -108,9 +110,24 @@ The following keys work while Quiet Lingo is waiting for input:
 - Press `F12` to clear the screen immediately and display the cover page. Press `F12` again to restore the previous screen.
 - Press `h` on a single-key selection screen as a fallback way to open the cover page.
 - Press `q` or `Ctrl+Q` to save progress, clear the learning screen, and exit.
+- Press `r` while answering a reading question to reopen the article, then press `Enter` to return to the same question.
 - Leave the program idle for 90 seconds to activate the cover page automatically.
 
 The cover feature reduces the chance that a casual observer recognizes the learning screen. It is not encryption, access control, or protection against workplace monitoring. Use the program in accordance with your organization's policies.
+
+## Vocabulary review schedule
+
+Every word is added to the review schedule after you answer it. On the result screen, select one of three actions:
+
+| Action | Initial next review | Effect |
+| --- | ---: | --- |
+| `1 retry` | About 10 minutes | Resets the successful repetition count |
+| `2 defer` | 1 day | Keeps the interval short and reduces the ease slightly |
+| `3 accept` | 1 day, then 3 days | Later successful reviews increase the interval gradually |
+
+From the interactive menu, choose `Review due records` to review due words without receiving new ones. Choose `Add new records` when you want to learn new vocabulary. The activity page shows `pending` for due reviews and `available` for unseen words.
+
+For a direct terminal workflow, use `workspace.cmd review ielts 10`. The older `study` command remains compatible: it always places due reviews first and fills any remaining spaces with new words.
 
 ## Appearance and cover-page settings
 
@@ -182,6 +199,7 @@ data/
 ├── licenses/                 Third-party license texts
 ├── readings/squad.jsonl     Random-access reading library
 ├── sources/ecdict.csv       Full bilingual dictionary
+├── sources/english-wordnet-2025-json.zip  Open example-sentence source
 ├── sources/*.json           Original downloaded datasets
 ├── words/ielts.json         Generated IELTS vocabulary
 ├── words/toeic.json         Generated TOEIC vocabulary
@@ -189,7 +207,7 @@ data/
 └── metadata.json            Counts, source URLs, sizes, and SHA-256 hashes
 ```
 
-The reading library uses newline-delimited JSON so the program can select a passage without loading the entire 55 MiB file into memory. Vocabulary libraries are loaded only when their track is selected.
+The reading library uses newline-delimited JSON so the program can select a passage without loading the entire 55 MiB file into memory. Vocabulary libraries are loaded only when their track is selected. Missing ECDICT examples are filled first from Open English WordNet and SQuAD; rare unmatched entries receive a clearly generated definition-in-context sentence.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for source attribution and license details.
 

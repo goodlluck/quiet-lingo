@@ -78,6 +78,7 @@ try {
         Assert-Equal 1181 ([int]$metadata.words.business) "商务词库数量不正确"
         Assert-Equal 19034 ([int]$metadata.readings.passages) "阅读段落数量不正确"
         Assert-Equal 129572 ([int]$metadata.readings.questions) "阅读题目数量不正确"
+        Assert-True (@($metadata.sources.name) -contains "Open English WordNet 2025") "缺少 Open English WordNet 例句来源"
     }
 
     Invoke-Test "large word libraries load without nesting" {
@@ -89,6 +90,14 @@ try {
             $words = @(Get-TrackWords -Track $expected.track)
             Assert-Equal $expected.count $words.Count "$($expected.track) 运行时词数不正确"
             Assert-True (@($words | Where-Object { $null -eq $_.id }).Count -eq 0) "$($expected.track) 存在无 ID 词条"
+        }
+    }
+
+    Invoke-Test "every runtime word has an example sentence" {
+        foreach ($track in @("ielts", "toeic", "business")) {
+            $words = @(Get-TrackWords -Track $track)
+            $missing = @($words | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.example) })
+            Assert-Equal 0 $missing.Count "$track 仍有单词缺少例句"
         }
     }
 
@@ -127,7 +136,8 @@ try {
         $menuPath = Join-Path $testDirectory "menu-progress.json"
         $menuOutput = @("q") | & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $launcher interactive -DataPath $menuPath | Out-String
         Assert-True ($menuOutput -match "LOCAL WORKSPACE / INDEX") "默认菜单没有使用中性标题"
-        Assert-True ($menuOutput -match "Review records") "默认菜单缺少中性操作项"
+        Assert-True ($menuOutput -match "Review due records") "默认菜单缺少到期复习入口"
+        Assert-True ($menuOutput -match "Add new records") "默认菜单缺少新词入口"
         Assert-True ($menuOutput -notmatch "英语|雅思|托业|单词|阅读|学习|词典|WORKNOTE") "默认菜单暴露了学习用途"
     }
 
@@ -159,6 +169,36 @@ try {
         $queue = @(Get-WordQueue -Progress $progress -Track "ielts" -Count 5)
         Assert-Equal 5 $queue.Count "首次学习队列长度不正确"
         Assert-Equal 5 @($queue.id | Sort-Object -Unique).Count "队列中不应有重复单词"
+    }
+
+    Invoke-Test "review-only and new-only queues stay separate" {
+        $progress = New-Progress
+        $now = [DateTime]::Parse("2026-08-16T00:00:00Z").ToUniversalTime()
+        $words = @(Get-TrackWords -Track "ielts" | Select-Object -First 3)
+        [void](Update-ReviewState -Progress $progress -WordId $words[0].id -Rating "good" -Now $now.AddDays(-2))
+        [void](Update-ReviewState -Progress $progress -WordId $words[1].id -Rating "good" -Now $now)
+
+        $reviewQueue = @(Get-WordQueue -Progress $progress -Track "ielts" -Count 10 -Now $now -ReviewOnly)
+        Assert-Equal 1 $reviewQueue.Count "到期复习队列数量错误"
+        Assert-Equal $words[0].id $reviewQueue[0].id "到期复习队列没有返回已到期单词"
+
+        $newQueue = @(Get-WordQueue -Progress $progress -Track "ielts" -Count 10 -Now $now -NewOnly)
+        Assert-Equal 10 $newQueue.Count "新词队列数量错误"
+        Assert-True (@($newQueue.id) -notcontains $words[0].id) "新词队列包含已学习单词"
+        Assert-True (@($newQueue.id) -notcontains $words[1].id) "新词队列包含尚未到期的已学习单词"
+
+        $mixedQueue = @(Get-WordQueue -Progress $progress -Track "ielts" -Count 2 -Now $now)
+        Assert-Equal $words[0].id $mixedQueue[0].id "混合队列没有优先返回到期单词"
+    }
+
+    Invoke-Test "reading questions can reopen the document" {
+        $launcher = Join-Path $root "workspace.ps1"
+        $readingPath = Join-Path $testDirectory "reading-reference-progress.json"
+        $readingInput = @("", "r", "", "1", "", "1", "", "1", "", "")
+        $readingOutput = $readingInput | & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $launcher reading ielts -DataPath $readingPath | Out-String
+        $documentViews = ([regex]::Matches($readingOutput, "LOCAL WORKSPACE / DOCUMENT")).Count
+        Assert-True ($documentViews -ge 2) "答题时按 r 没有重新显示文章"
+        Assert-True ($readingOutput -match "Reopen document") "阅读题页面没有显示返回文章提示"
     }
 
     Invoke-Test "review scheduling updates interval" {
