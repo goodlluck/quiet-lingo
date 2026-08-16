@@ -250,7 +250,7 @@ function Update-ReviewState {
     param(
         [Parameter(Mandatory = $true)]$Progress,
         [Parameter(Mandatory = $true)][string]$WordId,
-        [Parameter(Mandatory = $true)][ValidateSet("again", "hard", "good")] [string]$Rating,
+        [Parameter(Mandatory = $true)][ValidateSet("again", "hard", "good", "easy")] [string]$Rating,
         [DateTime]$Now = [DateTime]::UtcNow
     )
 
@@ -286,6 +286,13 @@ function Update-ReviewState {
             elseif ($repetitions -eq 2) { $interval = 3.0 }
             else { $interval = [Math]::Max(4.0, $interval * $ease) }
             $ease = [Math]::Min(3.0, $ease + 0.05)
+        }
+        "easy" {
+            $repetitions += 1
+            if ($repetitions -eq 1) { $interval = 3.0 }
+            elseif ($repetitions -eq 2) { $interval = 7.0 }
+            else { $interval = [Math]::Max(8.0, $interval * $ease * 1.3) }
+            $ease = [Math]::Min(3.0, $ease + 0.15)
         }
     }
 
@@ -647,55 +654,127 @@ function Read-QuickAction {
     }
 }
 
-function Get-ChoiceOptions {
-    param(
-        [Parameter(Mandatory = $true)]$CorrectWord,
-        [Parameter(Mandatory = $true)]$AllWords
-    )
-    $distractors = @($AllWords | Where-Object { $_.id -ne $CorrectWord.id } | Get-Random -Count 3)
-    return @(@($distractors) + @($CorrectWord) | Sort-Object { Get-Random })
-}
-
 function Show-WordReviewScreen {
     param(
         [Parameter(Mandatory = $true)]$Word,
-        [Parameter(Mandatory = $true)]$Options,
         [Parameter(Mandatory = $true)][int]$Position,
         [Parameter(Mandatory = $true)][int]$Total,
-        [Parameter(Mandatory = $true)][string]$Track
+        [Parameter(Mandatory = $true)][string]$Track,
+        [switch]$ShowMeaning,
+        [switch]$ShowHelp
     )
     Clear-WorkNoteScreen
-    Write-Host "LOCAL INDEX / RECORD $Position OF $Total"
+    Write-Host "TERMINOLOGY AUDIT / RECORD $Position OF $Total"
     Write-Host "context  $(Get-CovertTrackLabel $Track)"
     Write-Host "------------------------------------------------------------"
-    Write-Host "key      $($Word.word)"
+    Write-Host "term     $($Word.word)"
     if (-not [string]::IsNullOrWhiteSpace([string]$Word.phonetic)) {
         Write-Host "meta     $($Word.phonetic)"
     }
-    Write-Host ""
-    for ($index = 0; $index -lt $Options.Count; $index++) {
-        Write-Host "[$($index + 1)] $($Options[$index].meaning)"
-    }
-}
-
-function Show-WordReviewResult {
-    param(
-        [Parameter(Mandatory = $true)]$Word,
-        [Parameter(Mandatory = $true)][bool]$IsCorrect
-    )
-    if ($IsCorrect) { Write-Host "check    accepted" }
-    else { Write-Host "check    update required" }
-    Write-Host "value    $($Word.meaning)"
     if ($null -ne $Word.PSObject.Properties["definition"] -and -not [string]::IsNullOrWhiteSpace([string]$Word.definition)) {
         Write-Host "detail   $($Word.definition)"
     }
     if (-not [string]::IsNullOrWhiteSpace([string]$Word.example)) {
         Write-Host "sample   $($Word.example)"
     }
-    if (-not [string]::IsNullOrWhiteSpace([string]$Word.translation)) {
-        Write-Host "local    $($Word.translation)"
+    if ($ShowMeaning) {
+        Write-Host "local    $($Word.meaning)"
     }
     Write-Host ""
+    if ($ShowHelp) {
+        Write-Host "commands Enter=accept  R=retry  D=defer  C=close  M=local  ?=help"
+        Write-Host "         F12=cover    Q=quit"
+        Write-Host ""
+    }
+}
+
+function Read-WordReviewAction {
+    param(
+        [Parameter(Mandatory = $true)]$Word,
+        [Parameter(Mandatory = $true)][int]$Position,
+        [Parameter(Mandatory = $true)][int]$Total,
+        [Parameter(Mandatory = $true)][string]$Track
+    )
+
+    $ratingMap = @{
+        "r" = "again"
+        "1" = "again"
+        "d" = "hard"
+        "2" = "hard"
+        "3" = "good"
+        "c" = "easy"
+        "4" = "easy"
+    }
+
+    while ($true) {
+        if (-not (Test-InteractiveConsole)) {
+            $value = Read-StudyInput -Prompt "action"
+            if ($value -eq "__quit__") { return "__quit__" }
+            if ($value -eq "__resume__") {
+                Show-WordReviewScreen -Word $Word -Position $Position -Total $Total -Track $Track
+                continue
+            }
+            $value = ([string]$value).Trim().ToLowerInvariant()
+            if ([string]::IsNullOrWhiteSpace($value)) { return "good" }
+            if ($ratingMap.ContainsKey($value)) { return $ratingMap[$value] }
+            if ($value -eq "m") {
+                Show-WordReviewScreen -Word $Word -Position $Position -Total $Total -Track $Track -ShowMeaning
+                continue
+            }
+            if ($value -eq "?") {
+                Show-WordReviewScreen -Word $Word -Position $Position -Total $Total -Track $Track -ShowHelp
+                continue
+            }
+            Write-Host "invalid action"
+            continue
+        }
+
+        Write-Host "action> " -NoNewline
+        $key = Read-ConsoleKeyWithTimeout
+        if ($key -eq "__timeout__" -or ($null -ne $key -and $key.Key -eq [ConsoleKey]::F12)) {
+            $coverResult = Show-CoverScreen
+            if ($coverResult -eq "quit") { return "__quit__" }
+            Show-WordReviewScreen -Word $Word -Position $Position -Total $Total -Track $Track
+            continue
+        }
+        if ($null -eq $key) { return "good" }
+        if (($key.Modifiers -band [ConsoleModifiers]::Control) -and $key.Key -eq [ConsoleKey]::Q) {
+            $script:ExitRequested = $true
+            Clear-WorkNoteScreen
+            return "__quit__"
+        }
+        if ($key.Key -eq [ConsoleKey]::Enter) {
+            [Console]::WriteLine()
+            return "good"
+        }
+
+        $character = ([string]$key.KeyChar).ToLowerInvariant()
+        if ($character -eq "h") {
+            $coverResult = Show-CoverScreen
+            if ($coverResult -eq "quit") { return "__quit__" }
+            Show-WordReviewScreen -Word $Word -Position $Position -Total $Total -Track $Track
+            continue
+        }
+        if ($character -eq "q") {
+            $script:ExitRequested = $true
+            Clear-WorkNoteScreen
+            return "__quit__"
+        }
+        if ($character -eq "m") {
+            [Console]::WriteLine("m")
+            Show-WordReviewScreen -Word $Word -Position $Position -Total $Total -Track $Track -ShowMeaning
+            continue
+        }
+        if ($character -eq "?") {
+            [Console]::WriteLine("?")
+            Show-WordReviewScreen -Word $Word -Position $Position -Total $Total -Track $Track -ShowHelp
+            continue
+        }
+        if ($ratingMap.ContainsKey($character)) {
+            [Console]::WriteLine($character)
+            return $ratingMap[$character]
+        }
+    }
 }
 
 function Start-WordStudy {
@@ -719,74 +798,32 @@ function Start-WordStudy {
         return
     }
 
-    $allWords = @(Get-TrackWords -Track $Track)
     $completed = 0
-    $correct = 0
+    $accepted = 0
     foreach ($word in $queue) {
-        $options = @(Get-ChoiceOptions -CorrectWord $word -AllWords $allWords)
-        Show-WordReviewScreen -Word $word -Options $options -Position ($completed + 1) -Total $queue.Count -Track $Track
-
-        while ($true) {
-            $answer = Read-QuickAction -Prompt "select [1-$($options.Count)]:" -ValidKeys @("1", "2", "3", "4")
-            if ($answer -eq "__quit__") {
-                if ($completed -gt 0) {
-                    Add-Session -Progress $Progress -Type "words" -Track $Track -Count $completed -Correct $correct
-                    Save-Progress -Progress $Progress -Path $DataPath
-                }
-                return
-            }
-            if ($answer -eq "__resume__") {
-                Show-WordReviewScreen -Word $word -Options $options -Position ($completed + 1) -Total $queue.Count -Track $Track
-                continue
-            }
-            $choice = 0
-            if ([int]::TryParse($answer, [ref]$choice) -and $choice -ge 1 -and $choice -le $options.Count) { break }
-            Write-Host "invalid selection"
-        }
-
-        $isCorrect = $options[$choice - 1].id -eq $word.id
-        if ($isCorrect) {
-            $correct += 1
-        }
-        Show-WordReviewResult -Word $word -IsCorrect $isCorrect
-
-        while ($true) {
-            $ratingInput = Read-QuickAction -Prompt "action [1 retry / 2 defer / 3 accept]:" -ValidKeys @("1", "2", "3")
-            if ($ratingInput -eq "__quit__") {
-                $rating = if ($isCorrect) { "good" } else { "again" }
-                [void](Update-ReviewState -Progress $Progress -WordId $word.id -Rating $rating)
-                $completed += 1
-                $Progress.totalReviews = [int]$Progress.totalReviews + 1
-                if ($isCorrect) { $Progress.correctAnswers = [int]$Progress.correctAnswers + 1 }
-                Add-Session -Progress $Progress -Type "words" -Track $Track -Count $completed -Correct $correct
+        Show-WordReviewScreen -Word $word -Position ($completed + 1) -Total $queue.Count -Track $Track
+        $rating = Read-WordReviewAction -Word $word -Position ($completed + 1) -Total $queue.Count -Track $Track
+        if ($rating -eq "__quit__") {
+            if ($completed -gt 0) {
+                Add-Session -Progress $Progress -Type "words" -Track $Track -Count $completed -Correct $accepted
                 Save-Progress -Progress $Progress -Path $DataPath
-                return
             }
-            if ($ratingInput -eq "__resume__") {
-                Clear-WorkNoteScreen
-                Write-Host "LOCAL INDEX / RESULT"
-                Write-Host "------------------------------------------------------------"
-                Write-Host "key      $($word.word)"
-                Show-WordReviewResult -Word $word -IsCorrect $isCorrect
-                continue
-            }
-            $ratingMap = @{ "1" = "again"; "2" = "hard"; "3" = "good" }
-            if ($ratingMap.ContainsKey($ratingInput)) {
-                [void](Update-ReviewState -Progress $Progress -WordId $word.id -Rating $ratingMap[$ratingInput])
-                break
-            }
-            Write-Host "invalid action"
+            return
         }
+
+        [void](Update-ReviewState -Progress $Progress -WordId $word.id -Rating $rating)
+        $isAccepted = $rating -eq "good" -or $rating -eq "easy"
+        if ($isAccepted) { $accepted += 1 }
         $completed += 1
         $Progress.totalReviews = [int]$Progress.totalReviews + 1
-        if ($isCorrect) { $Progress.correctAnswers = [int]$Progress.correctAnswers + 1 }
+        if ($isAccepted) { $Progress.correctAnswers = [int]$Progress.correctAnswers + 1 }
         Save-Progress -Progress $Progress -Path $DataPath
     }
 
-    Add-Session -Progress $Progress -Type "words" -Track $Track -Count $completed -Correct $correct
+    Add-Session -Progress $Progress -Type "words" -Track $Track -Count $completed -Correct $accepted
     Save-Progress -Progress $Progress -Path $DataPath
     Write-Host ""
-    Write-Host "batch complete  processed=$completed  matched=$correct"
+    Write-Host "batch complete  processed=$completed  accepted=$accepted"
     [void](Read-QuickAction -Prompt "continue:" -AllowEnter)
 }
 

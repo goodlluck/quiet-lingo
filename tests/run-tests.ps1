@@ -141,6 +141,25 @@ try {
         Assert-True ($menuOutput -notmatch "英语|雅思|托业|单词|阅读|学习|词典|WORKNOTE") "默认菜单暴露了学习用途"
     }
 
+    Invoke-Test "vocabulary screen hides local meanings by default" {
+        $launcher = Join-Path $root "workspace.ps1"
+        $studyPath = Join-Path $testDirectory "covert-vocabulary-progress.json"
+        $studyOutput = @("", "") | & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $launcher study ielts 1 -DataPath $studyPath | Out-String
+        Assert-True ($studyOutput -match "TERMINOLOGY AUDIT / RECORD 1 OF 1") "单词页面没有使用审阅式标题"
+        Assert-True ($studyOutput -match "detail\s+") "单词页面没有显示英文释义"
+        Assert-True ($studyOutput -match "sample\s+") "单词页面没有显示例句"
+        Assert-True ($studyOutput -notmatch "\[[1-4]\]") "单词页面仍显示数字选项"
+        Assert-True ($studyOutput -notmatch "[\u3400-\u9fff]") "单词页面默认显示了中文内容"
+    }
+
+    Invoke-Test "local meaning is available on demand" {
+        $launcher = Join-Path $root "workspace.ps1"
+        $studyPath = Join-Path $testDirectory "meaning-on-demand-progress.json"
+        $studyOutput = @("m", "", "") | & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $launcher study ielts 1 -DataPath $studyPath | Out-String
+        Assert-True ($studyOutput -match "local\s+") "按 m 后没有显示本地释义"
+        Assert-True ($studyOutput -match "[\u3400-\u9fff]") "按 m 后没有显示中文释义"
+    }
+
     Invoke-Test "status command uses neutral terminology" {
         $launcher = Join-Path $root "workspace.ps1"
         $statusPath = Join-Path $testDirectory "status-progress.json"
@@ -213,6 +232,15 @@ try {
         $again = Update-ReviewState -Progress $progress -WordId "ielts-feasible" -Rating "again" -Now $now.AddDays(2)
         Assert-Equal 0 $again.repetitions "再来一次应重置重复次数"
         Assert-True ($again.intervalDays -lt 0.01) "再来一次应安排短间隔复习"
+    }
+
+    Invoke-Test "easy rating schedules a longer interval" {
+        $progress = New-Progress
+        $now = [DateTime]::Parse("2026-08-15T00:00:00Z").ToUniversalTime()
+        $easy = Update-ReviewState -Progress $progress -WordId "ielts-coherent" -Rating "easy" -Now $now
+        Assert-Equal 1 $easy.repetitions "轻松掌握后的重复次数错误"
+        Assert-Equal 3 $easy.intervalDays "首次轻松掌握应安排三天后复习"
+        Assert-Equal "easy" $easy.lastRating "轻松掌握等级没有保存"
     }
 
     Invoke-Test "progress round trip preserves data" {

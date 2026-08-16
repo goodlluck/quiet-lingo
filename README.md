@@ -2,13 +2,13 @@
 
 Quiet Lingo is a discreet, offline English-learning tool that runs in a Windows terminal. It provides vocabulary review, reading comprehension, a full bilingual dictionary, and local progress tracking without requiring an account, a browser, or a package installation.
 
-The project is designed primarily for Chinese-speaking English learners. Definitions, translations, and some learning prompts are in Simplified or Traditional Chinese, while the neutral workspace-style interface is mostly in English.
+The project is designed primarily for Chinese-speaking English learners. The normal review screen uses English definitions and examples; Chinese meanings are available only on demand. Dictionary results and some source material include Simplified or Traditional Chinese.
 
 ## Highlights
 
 - IELTS, TOEIC, and Business English study tracks
-- Multiple-choice vocabulary practice with phonetics, definitions, and an example for every word
-- Lightweight spaced review using `Again`, `Hard`, and `Remembered` ratings
+- Self-rated vocabulary review with phonetics, English definitions, and an example for every word
+- Lightweight spaced review using `Retry`, `Defer`, `Accept`, and `Close` ratings
 - Reading-comprehension practice based on the complete converted SQuAD 2.0 training set
 - Full offline ECDICT lookup with 770,611 dictionary entries
 - Daily activity, accuracy, review state, and completed-reading statistics
@@ -113,17 +113,31 @@ The following keys work while Quiet Lingo is waiting for input:
 - Press `r` while answering a reading question to reopen the article, then press `Enter` to return to the same question.
 - Leave the program idle for 90 seconds to activate the cover page automatically.
 
+The vocabulary screen deliberately shows only `action>` instead of a visible answer menu:
+
+| Key | Review action |
+| --- | --- |
+| `Enter` | Accept normal recall and continue |
+| `R` | Retry the term soon |
+| `D` | Defer it with a short interval |
+| `C` | Close an easy record with a longer interval |
+| `M` | Temporarily reveal the Chinese meaning for the current term |
+| `?` | Temporarily show the keyboard help |
+
+The former numeric keys remain as unadvertised compatibility shortcuts: `1` = retry, `2` = defer, `3` = accept, and `4` = close.
+
 The cover feature reduces the chance that a casual observer recognizes the learning screen. It is not encryption, access control, or protection against workplace monitoring. Use the program in accordance with your organization's policies.
 
 ## Vocabulary review schedule
 
-Every word is added to the review schedule after you answer it. On the result screen, select one of three actions:
+Every word is added to the review schedule after you rate it. The English definition and example are visible by default; press `M` only when you need the Chinese meaning.
 
 | Action | Initial next review | Effect |
 | --- | ---: | --- |
-| `1 retry` | About 10 minutes | Resets the successful repetition count |
-| `2 defer` | 1 day | Keeps the interval short and reduces the ease slightly |
-| `3 accept` | 1 day, then 3 days | Later successful reviews increase the interval gradually |
+| `R` retry | About 10 minutes | Resets the successful repetition count |
+| `D` defer | 1 day | Keeps the interval short and reduces the ease slightly |
+| `Enter` accept | 1 day, then 3 days | Later successful reviews increase the interval gradually |
+| `C` close | 3 days, then 7 days | Schedules an easy term less frequently |
 
 From the interactive menu, choose `Review due records` to review due words without receiving new ones. Choose `Add new records` when you want to learn new vocabulary. The activity page shows `pending` for due reviews and `available` for unseen words.
 
